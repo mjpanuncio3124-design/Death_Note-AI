@@ -1,6 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
 import './App.css'
 
+import { chatWithGemini, initializeGemini } from './services/gemini'
+import persona from './persona.txt?raw'
+
 function App() {
   const [input, setInput] = useState('')
   const [messages, setMessages] = useState([
@@ -15,23 +18,39 @@ function App() {
 
   const bottomRef = useRef(null)
 
+  // Initialize Gemini with the L Lawliet persona on mount
+  useEffect(() => {
+    initializeGemini(persona)
+  }, [])
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, isTyping])
 
-  function fakeAIResponse(userText) {
+  async function getAIResponse(userText) {
     setIsTyping(true)
 
-    setTimeout(() => {
+    try {
+      const responseText = await chatWithGemini(userText)
+
       setMessages((prev) => [
         ...prev,
         {
           role: 'ai',
-          text: `Analyzing: "${userText}"...\n\nClarify your objective so I can proceed.`,
+          text: responseText,
         },
       ])
+    } catch (error) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'ai',
+          text: "I cannot respond right now.",
+        },
+      ])
+    } finally {
       setIsTyping(false)
-    }, 1800)
+    }
   }
 
   function sendMessage() {
@@ -45,7 +64,7 @@ function App() {
     ])
 
     setInput('')
-    fakeAIResponse(userText)
+    getAIResponse(userText)
   }
 
   function handleKeyDown(e) {
