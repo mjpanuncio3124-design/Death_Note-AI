@@ -1,0 +1,221 @@
+@import url('https://fonts.googleapis.com/css2?family=Jim+Nightshade&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: black;
+}
+
+/* LAYOUT */
+.app-root {
+  height: 100vh;
+  display: flex;
+  background: black;
+  overflow: hidden;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 320px;
+  height: 100vh;
+  background: radial-gradient(circle at top, #111 0%, #000 60%);
+  color: #eee;
+  font-family: 'Jim Nightshade', cursive;
+  border-right: 1px solid rgba(255,255,255,0.2);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: fixed;
+  left: 0;
+  top: 0;
+  transition: transform 0.35s ease-in-out;
+  z-index: 999;
+}
+
+.sidebar.closed {
+  transform: translateX(-100%);
+}
+
+.sidebar.open {
+  transform: translateX(0);
+}
+
+.sidebar::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(255,255,255,0.15);
+  pointer-events: none;
+}
+
+/* TOP */
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+}
+
+.sidebar-logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-symbol {
+  font-size: 22px;
+}
+
+.toggle-plus {
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* MENU */
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 40px 24px;
+  gap: 20px;
+}
+
+.menu-item {
+  background: none;
+  border: none;
+  color: #eee;
+  font-family: 'Jim Nightshade', cursive;
+  font-size: 36px;
+  cursor: pointer;
+  text-align: left;
+  letter-spacing: 1px;
+}
+
+.menu-item:hover {
+  text-shadow: 0 0 8px rgba(255,255,255,0.4);
+}
+
+/* CHAT HISTORY */
+.chat-history {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  opacity: 0.85;
+}
+
+.chat-history p {
+  margin: 0;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.chat-history p:hover {
+  text-shadow: 0 0 6px rgba(255,255,255,0.3);
+}
+
+/* FOOTER */
+.sidebar-footer {
+  padding: 16px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+/* CHAT AREA */
+.chat-container {
+  flex: 1;
+  margin-left: 320px;
+  display: flex;
+  flex-direction: column;
+  color: #eee;
+  font-family: 'Jim Nightshade', cursive;
+  transition: margin-left 0.35s ease-in-out;
+}
+
+.chat-container.full {
+  margin-left: 0;
+}
+
+/* TOP NAV */
+.top-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.top-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* MESSAGES */
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.message-row {
+  display: flex;
+}
+
+.message-row.user {
+  justify-content: flex-end;
+}
+
+.bubble {
+  max-width: 600px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.08);
+}
+
+/* INPUT */
+.chat-input {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  padding: 10px 14px;
+  margin: 0 20px 16px 20px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 14px;
+}
+
+.chat-input input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #eee;
+  font-family: inherit;
+}
+
+.plus-btn,
+.send-btn {
+  background: none;
+  border: none;
+  color: #eee;
+  font-size: 18px;
+  cursor: pointer;
+}
