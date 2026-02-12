@@ -1,169 +1,152 @@
 import { useState, useRef, useEffect } from 'react'
+import LandingPage from './LandingPage'
 import './App.css'
-
 import { chatWithGemini, initializeGemini } from './services/gemini'
-import persona from './persona.txt?raw'
+import personaText from './persona.txt?raw'
 
 function App() {
   const [input, setInput] = useState('')
+  const [showLanding, setShowLanding] = useState(true)
+  const [currentPersona, setCurrentPersona] = useState('L')
   const [messages, setMessages] = useState([
-    {
-      role: 'ai',
-      text: 'You did not arrive here without a reason. What is it?',
-    },
+    { role: 'ai', text: 'You did not arrive here without a reason. What is it?' },
   ])
-
   const [isTyping, setIsTyping] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(true)
-
+  const [confirmClear, setConfirmClear] = useState(false)
   const bottomRef = useRef(null)
 
-  // Initialize Gemini with the L Lawliet persona on mount
+  const rules = [
+    "The human whose name is written in this note shall die.",
+    "This note shall not take effect unless the writer has the person's face in their mind.",
+    "The human who uses this note can neither go to Heaven nor Hell.",
+    "If the cause of death is written within 40 seconds, it will happen."
+  ];
+
+  const getPersonaInstructions = (name) => {
+    const parts = personaText.split(`[${name.toUpperCase()}]`)
+    if (parts.length < 2) return ""
+    return parts[1].split('[')[0].trim()
+  }
+
   useEffect(() => {
-    initializeGemini(persona)
-  }, [])
+    const instructions = getPersonaInstructions(currentPersona)
+    initializeGemini(instructions)
+  }, [currentPersona])
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, isTyping])
 
-  async function getAIResponse(userText) {
-    setIsTyping(true)
+  const switchPersona = (name) => {
+    setCurrentPersona(name)
+    setMessages([{ role: 'ai', text: `Investigation reset. Talking to ${name}...` }])
+  }
 
-    try {
-      const responseText = await chatWithGemini(userText)
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: 'ai',
-          text: responseText,
-        },
-      ])
-    } catch (error) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: 'ai',
-          text: "I cannot respond right now.",
-        },
-      ])
-    } finally {
-      setIsTyping(false)
+  const handleClear = () => {
+    if (!confirmClear) {
+      setConfirmClear(true)
+      setTimeout(() => setConfirmClear(false), 3000)
+    } else {
+      setMessages([{ role: 'ai', text: 'Case files shredded. Investigation restarted.' }])
+      setConfirmClear(false)
     }
   }
 
-  function sendMessage() {
+  async function sendMessage() {
     if (!input.trim()) return
-
     const userText = input
-
-    setMessages((prev) => [
-      ...prev,
-      { role: 'user', text: userText },
-    ])
-
+    setMessages(prev => [...prev, { role: 'user', text: userText }])
     setInput('')
-    getAIResponse(userText)
+    setIsTyping(true)
+    try {
+      const response = await chatWithGemini(userText)
+      setMessages(prev => [...prev, { role: 'ai', text: response }])
+    } catch (err) {
+      setMessages(prev => [...prev, {
+        role: 'ai',
+        text: "CONNECTION JAMMED: QUOTA EXCEEDED. RETRY IN 60s.",
+        isError: true
+      }])
+    } finally { setIsTyping(false) }
   }
 
-  function handleKeyDown(e) {
-    if (e.key === 'Enter') sendMessage()
-  }
+  if (showLanding) return <LandingPage onStartChat={() => setShowLanding(false)} />
 
   return (
-    <div className="app-root">
-      {/* SIDEBAR */}
-      <aside className={`sidebar ${sidebarOpen ? 'open' : 'closed'}`}>
-        <div className="sidebar-top">
-          <span className="icon">⚙</span>
+    <div className={`app-root ${sidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
 
-          <div className="sidebar-logo">
-            <span className="logo-symbol">L</span>
-          </div>
-
-          <span
-            className="icon toggle-plus"
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-          >
-            ＋
-          </span>
+      <div className="rules-ticker">
+        <div className="ticker-content">
+          {rules.map((rule, i) => <span key={i}>{rule} &nbsp; • &nbsp; </span>)}
         </div>
+      </div>
 
-        <nav className="sidebar-menu">
-          <button className="menu-item">New chat</button>
-          <button className="menu-item">Search chats</button>
-          <button className="menu-item">Images</button>
-
-          <div className="chat-history">
-            <p>past chat three</p>
-            <p>past chat two</p>
-            <p>past chat one</p>
+      <aside className="sidebar">
+        <div className="sidebar-frame">
+          <div className="sidebar-header">
+            <span className="header-icon cog-icon">⚙</span>
+            <span className="header-icon x-close" onClick={() => setSidebarOpen(false)}>✕</span>
           </div>
-        </nav>
 
-        <div className="sidebar-footer">
-          <span className="footer-title">DeathNoteAI</span>
-          <span className="footer-link">Persona info</span>
+          <div className="persona-status-box">
+            <span className="status-label">ACTIVE CASE:</span>
+            <span className="status-value">{currentPersona}</span>
+          </div>
+
+          <nav className="sidebar-menu">
+            <button
+              className={`menu-item clear-btn ${confirmClear ? 'danger-zone' : ''}`}
+              onClick={handleClear}
+            >
+              {confirmClear ? "CONFIRM SHRED?" : "Clear Case Files"}
+            </button>
+
+            <div className="history-section">
+              <p className="section-label">Switch Persona</p>
+              <button className={`history-item ${currentPersona === 'L' ? 'active-p' : ''}`} onClick={() => switchPersona('L')}>L Lawliet</button>
+              <button className={`history-item ${currentPersona === 'LIGHT' ? 'active-p' : ''}`} onClick={() => switchPersona('LIGHT')}>Light Yagami</button>
+              <button className={`history-item ${currentPersona === 'RYUK' ? 'active-p' : ''}`} onClick={() => switchPersona('RYUK')}>Ryuk</button>
+            </div>
+          </nav>
+
+          <div className="sidebar-footer">
+            <span className="footer-brand">DeathNoteAI</span>
+          </div>
         </div>
       </aside>
 
-      {/* CHAT AREA */}
-      <main className={`chat-container ${sidebarOpen ? '' : 'full'}`}>
-        <div className="top-navbar">
-          <div className="top-logo">L</div>
-
-          <div className="top-links">
-            <a href="#">Deathnote</a>
-            <a href="#">AI</a>
-            <a href="#"></a>
-            <a href="#"></a>
-          </div>
-
+      <main className="main-content">
+        <header className="chat-header">
           {!sidebarOpen && (
-            <button
-              className="navbar-toggle"
-              onClick={() => setSidebarOpen(true)}
-            >
-              ＋
-            </button>
+            <button className="hamburger-btn" onClick={() => setSidebarOpen(true)}>☰</button>
           )}
-        </div>
+          <span className="header-title">Investigation Log</span>
+        </header>
 
-        <div className="chat-messages">
-          {messages.map((msg, index) => (
-            <div key={index} className={`message-row ${msg.role}`}>
-              <div className="bubble fade-in">{msg.text}</div>
-            </div>
-          ))}
-
-          {isTyping && (
-            <div className="message-row ai">
-              <div className="typing-bubble">
-                <span className="dot"></span>
-                <span className="dot"></span>
-                <span className="dot"></span>
+        <div className="chat-messages-container">
+          {messages.map((msg, i) => (
+            <div key={i} className={`message-wrapper ${msg.role}`}>
+              <div className={`message-panel ${msg.isError ? 'error-panel' : ''}`}>
+                <div className="panel-label">{msg.role === 'ai' ? currentPersona : 'Suspect'}</div>
+                <div className={`panel-text ${msg.isError ? 'glitch-text' : ''}`}>{msg.text}</div>
               </div>
             </div>
-          )}
-
+          ))}
+          {isTyping && <div className="typing-indicator">Deducing...</div>}
           <div ref={bottomRef} />
         </div>
 
-        <div className="chat-input">
-          <button className="plus-btn">＋</button>
-
-          <input
-            type="text"
-            placeholder="Ask anything..."
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-          />
-
-          <button className="send-btn" onClick={sendMessage}>
-            ➤
-          </button>
+        <div className="chat-input-area">
+          <div className="input-container">
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
+              placeholder="Provide evidence..."
+            />
+            <button className="send-arrow-btn" onClick={sendMessage}>➤</button>
+          </div>
         </div>
       </main>
     </div>

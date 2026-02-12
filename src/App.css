@@ -1,221 +1,332 @@
-@import url('https://fonts.googleapis.com/css2?family=Jim+Nightshade&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Jim+Nightshade&family=Cinzel:wght@400;700&display=swap');
 
 * {
   box-sizing: border-box;
 }
 
-html, body, #root {
+body,
+html,
+#root {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: black;
-}
-
-/* LAYOUT */
-.app-root {
-  height: 100vh;
-  display: flex;
-  background: black;
+  width: 100%;
+  background: #000;
+  color: #fff;
   overflow: hidden;
 }
 
-/* SIDEBAR */
-.sidebar {
-  width: 320px;
+.app-root {
+  display: flex;
   height: 100vh;
-  background: radial-gradient(circle at top, #111 0%, #000 60%);
-  color: #eee;
-  font-family: 'Jim Nightshade', cursive;
-  border-right: 1px solid rgba(255,255,255,0.2);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  position: fixed;
-  left: 0;
-  top: 0;
-  transition: transform 0.35s ease-in-out;
-  z-index: 999;
+  width: 100vw;
+  background: #000;
 }
 
-.sidebar.closed {
-  transform: translateX(-100%);
-}
-
-.sidebar.open {
-  transform: translateX(0);
-}
-
-.sidebar::before {
-  content: '';
+/* Rules Ticker - Brightened text for readability */
+.rules-ticker {
   position: absolute;
-  inset: 8px;
-  border: 1px solid rgba(255,255,255,0.15);
-  pointer-events: none;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: #0a0a0a;
+  border-bottom: 1px solid #333;
+  height: 25px;
+  overflow: hidden;
+  z-index: 100;
 }
 
-/* TOP */
-.sidebar-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 16px;
+.ticker-content {
+  display: inline-block;
+  white-space: nowrap;
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  color: #b0b0b0;
+  /* Lightened from #333 */
+  animation: ticker-move 40s linear infinite;
+  padding-top: 5px;
+  letter-spacing: 0.5px;
 }
 
-.sidebar-logo {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+@keyframes ticker-move {
+  0% {
+    transform: translateX(100%);
+  }
+
+  100% {
+    transform: translateX(-100%);
+  }
 }
 
-.logo-symbol {
-  font-size: 22px;
-}
-
-.toggle-plus {
-  font-size: 20px;
-  cursor: pointer;
-}
-
-/* MENU */
-.sidebar-menu {
+/* Sidebar Layout */
+.sidebar {
+  width: 280px;
+  height: 100%;
+  background: #000;
+  border-right: 1px solid #222;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  padding: 40px 24px;
-  gap: 20px;
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+  padding-top: 25px;
 }
 
-.menu-item {
-  background: none;
-  border: none;
-  color: #eee;
-  font-family: 'Jim Nightshade', cursive;
-  font-size: 36px;
+.sidebar-closed .sidebar {
+  transform: translateX(-100%);
+  position: absolute;
+}
+
+.sidebar-frame {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  flex: 1;
+}
+
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  width: 100%;
+}
+
+.header-icon {
+  font-size: 20px;
+  color: #aaa;
   cursor: pointer;
-  text-align: left;
+  transition: 0.3s;
+}
+
+.header-icon:hover {
+  color: #fff;
+  text-shadow: 0 0 8px #fff;
+}
+
+/* Active Case - Brightened Label */
+.persona-status-box {
+  border: 1px solid #444;
+  padding: 12px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #0a0a0a;
+}
+
+.status-label {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  color: #ccc;
+  /* Lightened from #666 */
+  letter-spacing: 1.5px;
+  font-weight: 700;
+}
+
+.status-value {
+  font-family: 'Jim Nightshade', cursive;
+  font-size: 28px;
+  color: #fff;
+  margin-top: 5px;
+}
+
+/* Switch Persona Styling - Brightened Header */
+.section-label {
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  color: #ddd;
+  /* Lightened from #555 */
+  margin-top: 30px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #333;
+  padding-bottom: 5px;
+  text-transform: uppercase;
+  font-weight: 700;
   letter-spacing: 1px;
 }
 
-.menu-item:hover {
-  text-shadow: 0 0 8px rgba(255,255,255,0.4);
-}
-
-/* CHAT HISTORY */
-.chat-history {
-  margin-top: 40px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  opacity: 0.85;
-}
-
-.chat-history p {
-  margin: 0;
-  font-size: 24px;
+.history-item {
+  background: none;
+  border: none;
+  color: #999;
   cursor: pointer;
+  transition: 0.2s;
+  font-family: 'Jim Nightshade', cursive;
+  font-size: 26px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 0;
+  display: block;
 }
 
-.chat-history p:hover {
-  text-shadow: 0 0 6px rgba(255,255,255,0.3);
+.history-item:hover {
+  color: #fff;
+  padding-left: 10px;
 }
 
-/* FOOTER */
+.history-item.active-p {
+  color: #fff;
+  text-shadow: 0 0 10px #fff;
+  padding-left: 5px;
+}
+
+/* Clear Case Files Button */
+.clear-btn {
+  background: none;
+  border: 1px solid #444;
+  color: #fff;
+  font-family: 'Jim Nightshade', cursive;
+  font-size: 24px;
+  padding: 10px;
+  width: 100%;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.clear-btn:hover {
+  border-color: #fff;
+  background: #111;
+}
+
+.danger-zone {
+  border-color: #ff3333 !important;
+  color: #ff3333 !important;
+  animation: shiver 0.2s infinite;
+}
+
+/* Footer */
 .sidebar-footer {
-  padding: 16px;
-  border-top: 1px solid rgba(255,255,255,0.1);
-  display: flex;
-  justify-content: space-between;
-  font-size: 14px;
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid #111;
 }
 
-/* CHAT AREA */
-.chat-container {
-  flex: 1;
-  margin-left: 320px;
+.footer-brand {
+  font-family: 'Jim Nightshade', cursive;
+  font-size: 24px;
+  color: #fff;
+}
+
+/* Main Content */
+.main-content {
+  flex-grow: 1;
   display: flex;
   flex-direction: column;
-  color: #eee;
+  height: 100%;
+  padding-top: 25px;
+  background: #080808;
+  position: relative;
+}
+
+.chat-header {
+  height: 60px;
+  border-bottom: 1px solid #222;
+  display: flex;
+  align-items: center;
+  padding: 0 25px;
+  background: #000;
+  gap: 20px;
+}
+
+.hamburger-btn {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 5px;
+  margin-right: 15px;
+}
+
+.header-title {
   font-family: 'Jim Nightshade', cursive;
-  transition: margin-left 0.35s ease-in-out;
+  font-size: 28px;
 }
 
-.chat-container.full {
-  margin-left: 0;
-}
-
-/* TOP NAV */
-.top-navbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 20px;
-  background: rgba(255,255,255,0.06);
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-}
-
-.top-logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* MESSAGES */
-.chat-messages {
+/* Messages Container */
+.chat-messages-container {
   flex: 1;
   overflow-y: auto;
-  padding: 16px 20px;
+  padding: 30px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 20px;
 }
 
-.message-row {
+.message-wrapper {
   display: flex;
+  width: 100%;
 }
 
-.message-row.user {
+.message-wrapper.user {
   justify-content: flex-end;
 }
 
-.bubble {
-  max-width: 600px;
-  padding: 12px 16px;
-  border-radius: 14px;
-  background: rgba(255,255,255,0.08);
+.message-panel {
+  background: #111;
+  border: 1px solid #222;
+  border-radius: 4px;
+  max-width: 85%;
+  width: fit-content;
+  word-break: break-all;
 }
 
-/* INPUT */
-.chat-input {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 10px;
-  padding: 10px 14px;
-  margin: 0 20px 16px 20px;
-  background: rgba(255,255,255,0.08);
-  border-radius: 14px;
+.panel-label {
+  padding: 6px 12px;
+  font-size: 10px;
+  color: #888;
+  border-bottom: 1px solid #222;
+  font-family: 'Cinzel', serif;
 }
 
-.chat-input input {
+.panel-text {
+  padding: 15px;
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #eee;
+  white-space: pre-wrap;
+}
+
+/* Input Area */
+.chat-input-area {
+  padding: 20px;
+  background: #080808;
+}
+
+.input-container {
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 30px;
+  display: flex;
+  padding: 5px 20px;
+  max-width: 800px;
+  margin: 0 auto;
+  align-items: center;
+}
+
+.input-container input {
+  flex: 1;
   background: transparent;
   border: none;
   outline: none;
-  color: #eee;
-  font-family: inherit;
+  padding: 12px;
+  color: #fff;
+  font-family: 'Cinzel', serif;
 }
 
-.plus-btn,
-.send-btn {
+.send-arrow-btn {
   background: none;
   border: none;
-  color: #eee;
-  font-size: 18px;
+  color: #fff;
   cursor: pointer;
+  font-size: 18px;
+}
+
+.typing-indicator {
+  font-family: 'Jim Nightshade', cursive;
+  color: #666;
+  padding: 10px;
+  font-size: 18px;
 }
