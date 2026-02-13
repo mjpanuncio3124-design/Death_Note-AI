@@ -7,31 +7,26 @@ import personaText from './persona.txt?raw'
 function App() {
   const [input, setInput] = useState('')
   const [showLanding, setShowLanding] = useState(true)
-  const [currentPersona, setCurrentPersona] = useState('L')
+  const [currentPersona, setCurrentPersona] = useState('L LAWLIET')
+  const [gameScore, setGameScore] = useState(0)
   const [messages, setMessages] = useState([
-    { role: 'ai', text: 'You did not arrive here without a reason. What is it?' },
+    { role: 'ai', text: 'YOU DID NOT ARRIVE HERE WITHOUT A REASON. WHAT IS IT?' },
   ])
   const [isTyping, setIsTyping] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(true)
-  const [confirmClear, setConfirmClear] = useState(false)
+
   const bottomRef = useRef(null)
 
   const rules = [
-    "The human whose name is written in this note shall die.",
-    "This note shall not take effect unless the writer has the person's face in their mind.",
-    "The human who uses this note can neither go to Heaven nor Hell.",
-    "If the cause of death is written within 40 seconds, it will happen."
+    "THE HUMAN WHOSE NAME IS WRITTEN IN THIS NOTE SHALL DIE.",
+    "THIS NOTE SHALL NOT TAKE EFFECT UNLESS THE WRITER HAS THE PERSON'S FACE IN THEIR MIND.",
+    "THE HUMAN WHO USES THIS NOTE CAN NEITHER GO TO HEAVEN NOR HELL.",
+    "IF THE CAUSE OF DEATH IS WRITTEN WITHIN 40 SECONDS, IT WILL HAPPEN."
   ];
 
-  const getPersonaInstructions = (name) => {
-    const parts = personaText.split(`[${name.toUpperCase()}]`)
-    if (parts.length < 2) return ""
-    return parts[1].split('[')[0].trim()
-  }
-
   useEffect(() => {
-    const instructions = getPersonaInstructions(currentPersona)
-    initializeGemini(instructions)
+    const instructions = personaText.split(`[${currentPersona.split(' ')[0]}]`)[1]?.split('[')[0]?.trim() || "";
+    initializeGemini(instructions);
   }, [currentPersona])
 
   useEffect(() => {
@@ -39,42 +34,36 @@ function App() {
   }, [messages, isTyping])
 
   const switchPersona = (name) => {
-    setCurrentPersona(name)
-    setMessages([{ role: 'ai', text: `Investigation reset. Talking to ${name}...` }])
-  }
-
-  const handleClear = () => {
-    if (!confirmClear) {
-      setConfirmClear(true)
-      setTimeout(() => setConfirmClear(false), 3000)
-    } else {
-      setMessages([{ role: 'ai', text: 'Case files shredded. Investigation restarted.' }])
-      setConfirmClear(false)
-    }
-  }
+    setCurrentPersona(name);
+    setMessages([{ role: 'ai', text: `CONNECTION ESTABLISHED WITH ${name}...` }]);
+    setGameScore(name === 'RYUK' ? 50 : 0);
+  };
 
   async function sendMessage() {
-    if (!input.trim()) return
-    const userText = input
-    setMessages(prev => [...prev, { role: 'user', text: userText }])
-    setInput('')
-    setIsTyping(true)
+    if (!input.trim()) return;
+    const userText = input;
+    setMessages(prev => [...prev, { role: 'user', text: userText }]);
+    setInput('');
+    setIsTyping(true);
+
     try {
-      const response = await chatWithGemini(userText)
-      setMessages(prev => [...prev, { role: 'ai', text: response }])
+      const rawResponse = await chatWithGemini(userText);
+      const scoreMatch = rawResponse.match(/\{\{SCORE:\s*(\d+)\}\}/);
+      let cleanText = rawResponse;
+      if (scoreMatch) {
+        setGameScore(parseInt(scoreMatch[1], 10));
+        cleanText = rawResponse.replace(scoreMatch[0], '').trim();
+      }
+      setMessages(prev => [...prev, { role: 'ai', text: cleanText.toUpperCase() }]);
     } catch (err) {
-      setMessages(prev => [...prev, {
-        role: 'ai',
-        text: "CONNECTION JAMMED: QUOTA EXCEEDED. RETRY IN 60s.",
-        isError: true
-      }])
-    } finally { setIsTyping(false) }
+      setMessages(prev => [...prev, { role: 'ai', text: "SYSTEM ERROR.", isError: true }]);
+    } finally { setIsTyping(false); }
   }
 
-  if (showLanding) return <LandingPage onStartChat={() => setShowLanding(false)} />
+  if (showLanding) return <LandingPage onStartChat={() => setShowLanding(false)} />;
 
   return (
-    <div className={`app-root ${sidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
+    <div className={`app-root ${sidebarOpen ? 'sidebar-expanded' : 'sidebar-collapsed'}`}>
 
       <div className="rules-ticker">
         <div className="ticker-content">
@@ -82,72 +71,86 @@ function App() {
         </div>
       </div>
 
-      <aside className="sidebar">
-        <div className="sidebar-frame">
-          <div className="sidebar-header">
-            <span className="header-icon cog-icon">⚙</span>
-            <span className="header-icon x-close" onClick={() => setSidebarOpen(false)}>✕</span>
-          </div>
-
-          <div className="persona-status-box">
-            <span className="status-label">ACTIVE CASE:</span>
-            <span className="status-value">{currentPersona}</span>
-          </div>
-
-          <nav className="sidebar-menu">
-            <button
-              className={`menu-item clear-btn ${confirmClear ? 'danger-zone' : ''}`}
-              onClick={handleClear}
-            >
-              {confirmClear ? "CONFIRM SHRED?" : "Clear Case Files"}
-            </button>
-
-            <div className="history-section">
-              <p className="section-label">Switch Persona</p>
-              <button className={`history-item ${currentPersona === 'L' ? 'active-p' : ''}`} onClick={() => switchPersona('L')}>L Lawliet</button>
-              <button className={`history-item ${currentPersona === 'LIGHT' ? 'active-p' : ''}`} onClick={() => switchPersona('LIGHT')}>Light Yagami</button>
-              <button className={`history-item ${currentPersona === 'RYUK' ? 'active-p' : ''}`} onClick={() => switchPersona('RYUK')}>Ryuk</button>
+      <aside className="app-sidebar">
+        <div className="sidebar-inner">
+          <div className="sidebar-top-section">
+            <div className="sidebar-nav">
+              <span className="icon">⚙</span>
+              <span className="icon close-btn" onClick={() => setSidebarOpen(false)}>✕</span>
             </div>
-          </nav>
 
-          <div className="sidebar-footer">
-            <span className="footer-brand">DeathNoteAI</span>
+            <span className="brand-logo">DeathNoteAI</span>
+
+            <div className="status-card">
+              <p className="tiny-label">ACTIVE CASE</p>
+              <h1 className="persona-title">{currentPersona}</h1>
+            </div>
+
+            <div className="meter-box">
+              <div className="meter-info">
+                <span>
+                  {currentPersona === 'L LAWLIET' ? 'L Lawliet (Suspicion level)' :
+                    currentPersona === 'LIGHT' ? 'Light Yagami (Loyalty Level)' :
+                      'Ryuk (Amusement Level)'}
+                </span>
+                <span>{gameScore}%</span>
+              </div>
+              <div className="meter-track">
+                <div
+                  className={`meter-fill ${currentPersona === 'L LAWLIET' ? 'l-blue' : currentPersona === 'RYUK' ? 'ryuk-purple' : 'kira-red'}`}
+                  style={{ width: `${gameScore}%`, minWidth: gameScore > 0 ? '2px' : '0px' }}
+                ></div>
+              </div>
+            </div>
+
+            <div className="action-list">
+              <button className="shred-btn" onClick={() => setMessages([])}>CLEAR CASE FILES</button>
+              <p className="list-heading">SELECT PERSONA</p>
+              {['L LAWLIET', 'LIGHT', 'RYUK'].map(p => (
+                <button
+                  key={p}
+                  className={`persona-btn ${currentPersona === p ? 'active' : ''}`}
+                  onClick={() => switchPersona(p)}
+                >
+                  {p === 'L LAWLIET' ? 'L Lawliet' : p === 'LIGHT' ? 'Light Yagami' : 'Ryuk'}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </aside>
 
-      <main className="main-content">
-        <header className="chat-header">
-          {!sidebarOpen && (
-            <button className="hamburger-btn" onClick={() => setSidebarOpen(true)}>☰</button>
-          )}
-          <span className="header-title">Investigation Log</span>
+      <main className="chat-arena">
+        <header className="arena-header">
+          {!sidebarOpen && <button className="open-sidebar" onClick={() => setSidebarOpen(true)}>☰</button>}
+          <h2 className="header-title">INVESTIGATION LOG</h2>
         </header>
 
-        <div className="chat-messages-container">
+        <section className="log-container">
+          <div className="log-spacer"></div>
           {messages.map((msg, i) => (
-            <div key={i} className={`message-wrapper ${msg.role}`}>
-              <div className={`message-panel ${msg.isError ? 'error-panel' : ''}`}>
-                <div className="panel-label">{msg.role === 'ai' ? currentPersona : 'Suspect'}</div>
-                <div className={`panel-text ${msg.isError ? 'glitch-text' : ''}`}>{msg.text}</div>
+            <div key={i} className={`msg-row ${msg.role}`}>
+              <div className="msg-bubble">
+                <p className="bubble-tag">{msg.role === 'ai' ? currentPersona : 'SUSPECT'}</p>
+                <p className="bubble-content">{msg.text}</p>
               </div>
             </div>
           ))}
-          {isTyping && <div className="typing-indicator">Deducing...</div>}
+          {isTyping && <div className="typing-msg">ANALYZING EVIDENCE...</div>}
           <div ref={bottomRef} />
-        </div>
+        </section>
 
-        <div className="chat-input-area">
-          <div className="input-container">
+        <footer className="input-zone">
+          <div className="input-bar">
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-              placeholder="Provide evidence..."
+              placeholder="PROVIDE EVIDENCE OR USE /WRITE [NAME]..."
             />
-            <button className="send-arrow-btn" onClick={sendMessage}>➤</button>
+            <button className="send-btn" onClick={sendMessage}>➤</button>
           </div>
-        </div>
+        </footer>
       </main>
     </div>
   )

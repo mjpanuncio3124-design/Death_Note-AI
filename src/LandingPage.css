@@ -1,12 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Jim+Nightshade&family=Cinzel:wght@400;700&display=swap');
 
-/* --- Root Styles & Desktop Background --- */
+/* --- Root Styles --- */
 .landing-root {
     height: 100vh;
     width: 100vw;
     background-color: #000;
     background-image: url('./assets/landing-bg.jpg');
-    /* Desktop BG: 1920x1200 */
+    /* */
     background-repeat: no-repeat;
     background-position: center center;
     background-size: 100% 100%;
@@ -18,12 +18,16 @@
     width: 100%;
     height: 100%;
     position: relative;
+    transition: filter 0.5s ease;
 }
 
-/* --- Action Zone: Desktop Layout --- */
+.landing-content-overlay.blurred {
+    filter: blur(12px) brightness(0.3);
+}
+
+/* --- Action Zone (Desktop) --- */
 .landing-action-zone {
     position: absolute;
-    /* Positioned in the upper-right dark void */
     right: 12%;
     top: 25%;
     display: flex;
@@ -44,6 +48,7 @@
     animation: titleFlicker 5s infinite;
 }
 
+/* --- Buttons --- */
 .start-chat-btn {
     width: 220px;
     background: rgba(0, 0, 0, 0.85);
@@ -63,84 +68,120 @@
     background: #fff;
     color: #000;
     box-shadow: 0 0 25px rgba(255, 255, 255, 0.7);
-    transform: translateY(-3px);
 }
 
-/* --- Animations --- */
-@keyframes titleFlicker {
+.rules-btn-minimal {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.4);
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 10px;
+}
 
-    0%,
-    19%,
-    21%,
-    23%,
-    25%,
-    54%,
-    56%,
-    100% {
-        opacity: 1;
+/* --- Simple Rules Bubble --- */
+.rules-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.rules-bubble {
+    background: #0d0d0d;
+    border: 1px solid #333;
+    width: 85%;
+    max-width: 400px;
+    border-radius: 12px;
+    padding: 30px;
+    position: relative;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 1);
+    animation: bubblePop 0.3s ease-out;
+}
+
+.rules-header {
+    font-family: 'Jim Nightshade', cursive;
+    font-size: 28px;
+    color: #fff;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.rule-text strong {
+    color: #fff;
+    font-size: 13px;
+    display: block;
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+}
+
+.rule-text p {
+    color: #999;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+.close-bubble {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: none;
+    border: none;
+    color: #555;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+/* --- Mobile Fixes --- */
+@media (max-width: 768px) {
+    .landing-root {
+        background-image: url('./assets/landing-bg-mobile.jpg');
     }
 
-    20%,
-    24%,
-    55% {
-        opacity: 0.6;
+    /* */
+    .landing-action-zone {
+        top: auto;
+        right: auto;
+        left: 50%;
+        bottom: 10%;
+        transform: translateX(-50%);
+        animation: fadeInUpMobile 1.2s ease-out forwards;
+    }
+
+    .landing-title {
+        font-size: 38px;
     }
 }
 
-@keyframes fadeInUpDesktop {
+@keyframes bubblePop {
     from {
         opacity: 0;
-        transform: translateY(30px);
+        transform: scale(0.95);
     }
 
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: scale(1);
     }
 }
 
 @keyframes fadeInUpMobile {
     from {
         opacity: 0;
-        transform: translate(-50%, 30px);
+        transform: translate(-50%, 20px);
     }
 
     to {
         opacity: 1;
         transform: translate(-50%, 0);
-    }
-}
-
-/* --- MOBILE COMPATIBILITY (Screens 768px and smaller) --- */
-@media (max-width: 768px) {
-    .landing-root {
-        background-image: url('./assets/landing-bg-mobile.jpg');
-        /* Mobile BG */
-        background-size: cover;
-        background-position: center center;
-    }
-
-    .landing-action-zone {
-        /* Reset desktop positioning */
-        right: auto;
-        left: 50%;
-        /* Center horizontally and move to lower-third of screen */
-        top: 75%;
-        transform: translateX(-50%);
-        width: 90%;
-        animation: fadeInUpMobile 1.2s ease-out forwards;
-    }
-
-    .landing-title {
-        font-size: 42px;
-        letter-spacing: 2px;
-        text-align: center;
-    }
-
-    .start-chat-btn {
-        width: 100%;
-        max-width: 260px;
-        padding: 16px 0;
-        font-size: 16px;
     }
 }
